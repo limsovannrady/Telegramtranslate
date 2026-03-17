@@ -149,11 +149,8 @@ async def translate_message(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
     try:
         translated = GoogleTranslator(source="auto", target=target_lang).translate(text)
-        lang_key = next((k for k, v in SUPPORTED_LANGUAGES.items() if v == target_lang), target_lang)
-        kh_name = LANGUAGE_NAMES_KH.get(lang_key, lang_key)
         await update.message.reply_text(
-            f"🌐 *{kh_name}:*\n{translated}",
-            parse_mode="Markdown",
+            translated,
             reply_parameters=reply_params
         )
     except Exception as e:
