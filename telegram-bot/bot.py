@@ -1,6 +1,6 @@
 import os
 import logging
-from telegram import Update
+from telegram import Update, ReplyParameters
 from telegram.constants import ChatAction as CA
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
 from deep_translator import GoogleTranslator
@@ -61,6 +61,7 @@ LANGUAGE_NAMES_KH = {
 
 user_languages: dict[int, str] = {}
 
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     name = user.first_name or user.username or "អ្នកប្រើប្រាស់"
@@ -72,6 +73,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"/all_language - មើលភាសាទាំងអស់\n\n"
         f"ឧទាហរណ៍: /language english"
     )
+
 
 async def set_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = update.effective_user.id
@@ -106,10 +108,11 @@ async def set_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         )
     else:
         await update.message.reply_text(
-            f"❌ ភាសា **{lang_input}** មិនត្រូវបានគាំទ្រទេ!\n\n"
+            f"❌ ភាសា *{lang_input}* មិនត្រូវបានគាំទ្រទេ!\n\n"
             f"ប្រើ /all_language ដើម្បីមើលភាសាដែលអាចប្រើបាន",
             parse_mode="Markdown"
         )
+
 
 async def all_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lines = ["🌐 *ភាសាដែលគាំទ្រទាំងអស់:*\n"]
@@ -119,6 +122,7 @@ async def all_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     lines.append("\nឧទាហរណ៍: `/language khmer`")
     await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
 
+
 async def translate_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = update.effective_user.id
     text = update.message.text
@@ -126,13 +130,15 @@ async def translate_message(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     if not text:
         return
 
+    reply_params = ReplyParameters(message_id=update.message.message_id)
+
     target_lang = user_languages.get(user_id)
     if not target_lang:
         await update.message.reply_text(
             "⚠️ អ្នកមិនទាន់កំណត់ភាសាទេ!\n"
-            "ប្រើ /language {{ភាសា}} ដើម្បីកំណត់\n"
+            "ប្រើ /language {ភាសា} ដើម្បីកំណត់\n"
             "ឧទាហរណ៍: /language english",
-            quote=True
+            reply_parameters=reply_params
         )
         return
 
@@ -148,14 +154,15 @@ async def translate_message(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         await update.message.reply_text(
             f"🌐 *{kh_name}:*\n{translated}",
             parse_mode="Markdown",
-            quote=True
+            reply_parameters=reply_params
         )
     except Exception as e:
         logger.error(f"Translation error: {e}")
         await update.message.reply_text(
             "❌ មានបញ្ហាក្នុងការបកប្រែ! សូមព្យាយាមម្ដងទៀត",
-            quote=True
+            reply_parameters=reply_params
         )
+
 
 def main() -> None:
     if not TOKEN:
@@ -170,6 +177,7 @@ def main() -> None:
 
     logger.info("Bot កំពុងដំណើរការ...")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
+
 
 if __name__ == "__main__":
     main()
