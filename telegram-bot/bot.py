@@ -36,6 +36,29 @@ SUPPORTED_LANGUAGES = {
     "polish": "pl",
 }
 
+LANGUAGE_NAMES_KH = {
+    "khmer": "ខ្មែរ",
+    "english": "អង់គ្លេស",
+    "french": "បារាំង",
+    "spanish": "អេស្បាញ",
+    "german": "អាល្លឺម៉ង់",
+    "japanese": "ជប៉ុន",
+    "korean": "កូរ៉េ",
+    "chinese": "ចិន",
+    "thai": "ថៃ",
+    "vietnamese": "វៀតណាម",
+    "arabic": "អារ៉ាប់",
+    "russian": "រុស្ស៊ី",
+    "portuguese": "ព័រទុយហ្គាល់",
+    "italian": "អ៊ីតាលី",
+    "hindi": "ហិណ្ឌូ",
+    "indonesian": "អ៊ីនដូនេស៊ី",
+    "malay": "មាឡេស៊ី",
+    "turkish": "តួកគី",
+    "dutch": "ហូឡង់",
+    "polish": "ប៉ូឡូញ",
+}
+
 user_languages: dict[int, str] = {}
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -66,16 +89,18 @@ async def set_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if lang_input in SUPPORTED_LANGUAGES:
         lang_code = SUPPORTED_LANGUAGES[lang_input]
         user_languages[user_id] = lang_code
+        kh_name = LANGUAGE_NAMES_KH.get(lang_input, lang_input)
         await update.message.reply_text(
-            f"✅ ភាសាត្រូវបានកំណត់ទៅ **{lang_input.capitalize()}** ({lang_code}) ហើយ!\n\n"
+            f"✅ ភាសាត្រូវបានកំណត់ទៅ *{kh_name}* ({lang_code}) ហើយ!\n\n"
             f"ឥឡូវ ផ្ញើសារណាមួយ ហើយខ្ញុំនឹងបកប្រែឱ្យ 🌐",
             parse_mode="Markdown"
         )
     elif lang_input in SUPPORTED_LANGUAGES.values():
         user_languages[user_id] = lang_input
-        name = next((k for k, v in SUPPORTED_LANGUAGES.items() if v == lang_input), lang_input)
+        key = next((k for k, v in SUPPORTED_LANGUAGES.items() if v == lang_input), lang_input)
+        kh_name = LANGUAGE_NAMES_KH.get(key, key)
         await update.message.reply_text(
-            f"✅ ភាសាត្រូវបានកំណត់ទៅ **{name.capitalize()}** ({lang_input}) ហើយ!\n\n"
+            f"✅ ភាសាត្រូវបានកំណត់ទៅ *{kh_name}* ({lang_input}) ហើយ!\n\n"
             f"ឥឡូវ ផ្ញើសារណាមួយ ហើយខ្ញុំនឹងបកប្រែឱ្យ 🌐",
             parse_mode="Markdown"
         )
@@ -89,7 +114,8 @@ async def set_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 async def all_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     lines = ["🌐 *ភាសាដែលគាំទ្រទាំងអស់:*\n"]
     for name, code in SUPPORTED_LANGUAGES.items():
-        lines.append(f"• `{name}` → {code}")
+        kh_name = LANGUAGE_NAMES_KH.get(name, name)
+        lines.append(f"• `{name}` → {kh_name}")
     lines.append("\nឧទាហរណ៍: `/language khmer`")
     await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
 
@@ -117,9 +143,10 @@ async def translate_message(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
     try:
         translated = GoogleTranslator(source="auto", target=target_lang).translate(text)
-        lang_name = next((k for k, v in SUPPORTED_LANGUAGES.items() if v == target_lang), target_lang)
+        lang_key = next((k for k, v in SUPPORTED_LANGUAGES.items() if v == target_lang), target_lang)
+        kh_name = LANGUAGE_NAMES_KH.get(lang_key, lang_key)
         await update.message.reply_text(
-            f"🌐 *{lang_name.capitalize()}:*\n{translated}",
+            f"🌐 *{kh_name}:*\n{translated}",
             parse_mode="Markdown",
             quote=True
         )
