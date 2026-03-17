@@ -1,0 +1,12 @@
+.pythonlibs
+.uv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.git
+.gitignore
+replit.md
+pyproject.toml
+uv.lock
